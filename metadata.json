@@ -1,0 +1,6 @@
+{
+  "name": "HARD PART — Williamsburg Barbershop",
+  "description": "Precision fades, tapers, scissor cuts, and hot-towel shaves on Bedford Ave, Williamsburg, Brooklyn. Book your barber in under a minute.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
