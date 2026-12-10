@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
-import { BARBERS, type BarberItem } from '../data/shopData';
+import { SALON_MIRRORS } from '../data/salonPresentation';
 
 interface MirrorsSectionProps {
-  onBookBarber: (barber: BarberItem) => void;
+  onBookBarber: (service: string) => void;
 }
 
 export function MirrorsSection({ onBookBarber }: MirrorsSectionProps) {
-  const [activeBarberId, setActiveBarberId] = useState<string>('malik');
+  const [activeBarberId, setActiveBarberId] = useState<string>('colour');
 
   return (
     <section
@@ -23,7 +23,7 @@ export function MirrorsSection({ onBookBarber }: MirrorsSectionProps) {
           transition={{ duration: 0.5 }}
           className="font-mono text-[10px] sm:text-[11px] tracking-[0.2em] text-white/45 uppercase"
         >
-          #3 · THE CHAIRS
+          #3 · THE SALON
         </motion.p>
 
         <motion.h2
@@ -44,18 +44,18 @@ export function MirrorsSection({ onBookBarber }: MirrorsSectionProps) {
           transition={{ duration: 0.65, delay: 0.08 }}
           className="mt-4 max-w-[390px] text-[14px] sm:text-[15px] leading-[1.55] text-white/55"
         >
-          Each barber has his own station and his own diary. Pick a mirror to switch its lamp on.
+          Explore Kaichii?s specialties. Pick a mirror to switch its lamp on. Images are illustrative.
         </motion.p>
 
         {/* Four Interactive Mirrors with Overhead Pendant Sconces */}
         <div className="mt-14 sm:mt-16 flex flex-col lg:flex-row gap-4 sm:gap-5 min-h-[460px] lg:h-[520px]">
-          {BARBERS.map((barber) => {
+          {SALON_MIRRORS.map((barber) => {
             const isActive = barber.id === activeBarberId;
 
             return (
               <div
                 key={barber.id}
-                className={`relative flex min-w-0 flex-col transition-[flex-grow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:basis-0 ${
+                className={`relative flex min-w-0 flex-col transition-[flex-grow] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] lg:basis-0 ${
                   isActive ? 'lg:grow-[3.5]' : 'lg:grow'
                 }`}
               >
@@ -68,7 +68,7 @@ export function MirrorsSection({ onBookBarber }: MirrorsSectionProps) {
                         ? {
                             boxShadow: [
                               '0 0 8px rgba(255,255,255,0.4)',
-                              '0 0 36px rgba(255,255,255,0.98)',
+                              '0 0 36px rgba(236,62,85,0.8)',
                               '0 0 26px rgba(255,255,255,0.88)',
                             ],
                           }
@@ -77,7 +77,7 @@ export function MirrorsSection({ onBookBarber }: MirrorsSectionProps) {
                     transition={{ duration: 0.42 }}
                     className={`w-8 h-3 rounded-t-full border transition-colors duration-300 ${
                       isActive
-                        ? 'bg-white border-white'
+                        ? 'bg-[#ec3e55] border-[#ff8895]'
                         : 'bg-[#262626] border-white/20'
                     }`}
                   />
@@ -105,9 +105,9 @@ export function MirrorsSection({ onBookBarber }: MirrorsSectionProps) {
                   {/* Barber Monochrome Editorial Portrait */}
                   <img
                     src={barber.image}
-                    alt={`${barber.name} cutting hair at Hard Part barbershop`}
+                    alt="" loading="lazy"
                     referrerPolicy="no-referrer"
-                    className={`absolute inset-0 w-full h-full object-cover ${barber.imagePosition} transition-all duration-700 ${
+                    className={`absolute inset-0 w-full h-full object-cover ${barber.imagePosition} transition-all duration-500 ${
                       isActive
                         ? 'opacity-95 scale-[1.02] grayscale contrast-[1.08]'
                         : 'opacity-28 scale-105 grayscale brightness-75 group-hover:opacity-45'
@@ -165,19 +165,18 @@ export function MirrorsSection({ onBookBarber }: MirrorsSectionProps) {
                           </p>
                           <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
                             <div className="font-mono text-[10px] sm:text-[11px] tracking-[0.16em] uppercase">
-                              <span className="text-white/45">NEXT FREE </span>
-                              <span className="text-white font-medium">{barber.nextFree}</span>
+                              <span className="text-white/75">KAICHII ? BYCULLA EAST</span>
                             </div>
 
                             <button
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                onBookBarber(barber);
+                                onBookBarber(barber.service);
                               }}
-                              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-white text-[#0A0A0A] text-[12px] font-semibold hover:bg-neutral-200 active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
+                              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full kaichii-action text-[12px] font-semibold hover:bg-neutral-200 active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
                             >
-                              <span>Book with {barber.name}</span>
+                              <span>Ask about this service</span>
                               <ArrowUpRight className="w-3.5 h-3.5" />
                             </button>
                           </div>

@@ -1,27 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
-import { ArrowUpRight, Check } from 'lucide-react';
-import { SHELF_PRODUCTS, type ShelfProduct } from '../data/shopData';
+import { ArrowUpRight } from 'lucide-react';
+import { SALON_SHELF } from '../data/salonPresentation';
 import { ShelfProductSculpture } from './BarberToolsArt';
-import { HardPartMark } from './Navbar';
+import logo from '../assets/images/kaichii-logo.jpg';
 
 interface ShelfAndGiftSectionProps {
-  onAddToBag: (product: ShelfProduct) => void;
-  bagQuantities: Record<string, number>;
-  onSendGiftCard: (amount: number) => void;
+  onInquiry: (service: string) => void;
 }
 
-const GIFT_AMOUNTS = [50, 100, 150] as const;
+const OPTIONS = ['Hair styling', 'Pedicure', 'Basic & bridal makeup'] as const;
+const CARD_TITLES = ['Hair', 'Nails', 'Makeup'] as const;
 
-export function ShelfAndGiftSection({
-  onAddToBag,
-  bagQuantities,
-  onSendGiftCard,
-}: ShelfAndGiftSectionProps) {
-  const [giftAmount, setGiftAmount] = useState<number>(100);
-  const [printedAmount, setPrintedAmount] = useState(giftAmount);
+export function ShelfAndGiftSection({ onInquiry }: ShelfAndGiftSectionProps) {
+  const [selected, setSelected] = useState(0);
+  const [printed, setPrinted] = useState(selected);
   const [cardTilt, setCardTilt] = useState({ rx: -4, ry: 8, gx: 35, gy: 25 });
-  const [justAddedId, setJustAddedId] = useState<string | null>(null);
   const reducedMotion = useReducedMotion();
   const spin = useMotionValue(0);
   const tilt = useSpring(cardTilt.ry, { stiffness: 185, damping: 22 });
@@ -34,12 +28,12 @@ export function ShelfAndGiftSection({
 
   useEffect(() => () => spinAnimation.current?.stop(), []);
 
-  const handleSelectAmount = (amount: number) => {
-    if (amount === giftAmount) return;
-    setGiftAmount(amount);
+  const selectService = (index: number) => {
+    if (index === selected) return;
+    setSelected(index);
     spinAnimation.current?.stop();
     if (reducedMotion) {
-      setPrintedAmount(amount);
+      setPrinted(index);
       return;
     }
 
@@ -48,23 +42,16 @@ export function ShelfAndGiftSection({
     const changeAt = start + (end - start) * 0.38;
     let changed = false;
     spinAnimation.current = animate(spin, end, {
-      duration: 0.68,
+      duration: 0.58,
       ease: [0.4, 0, 0.2, 1],
       onUpdate: (angle) => {
         if (changed || angle < changeAt) return;
         changed = true;
-        setPrintedAmount(amount);
+        setPrinted(index);
       },
     });
   };
 
-  const handleAdd = (product: ShelfProduct) => {
-    onAddToBag(product);
-    setJustAddedId(product.id);
-    window.setTimeout(() => {
-      setJustAddedId((curr) => (curr === product.id ? null : curr));
-    }, 1100);
-  };
 
   return (
     <section
@@ -80,7 +67,7 @@ export function ShelfAndGiftSection({
           transition={{ duration: 0.5 }}
           className="font-mono text-[10px] sm:text-[11px] tracking-[0.2em] text-white/45 uppercase"
         >
-          #6 · THE SHELF
+          #6 · STYLING & FINISHING
         </motion.p>
 
         <motion.h2
@@ -90,8 +77,8 @@ export function ShelfAndGiftSection({
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           className="mt-4 text-[clamp(2.4rem,5.2vw,4.35rem)] leading-[1.03] tracking-[-0.035em] max-w-[720px] text-balance"
         >
-          <span className="font-light text-white/90">What your barber </span>
-          <span className="font-extrabold text-white">used on you.</span>
+          <span className="font-light text-white/90">What goes into </span>
+          <span className="font-extrabold text-white">the finish.</span>
         </motion.h2>
 
         <motion.p
@@ -101,15 +88,12 @@ export function ShelfAndGiftSection({
           transition={{ duration: 0.65, delay: 0.08 }}
           className="mt-4 max-w-[420px] text-[14px] sm:text-[15px] leading-[1.55] text-white/55"
         >
-          Pick it up at the chair or have it delivered in Brooklyn the next day.
+          Explore styling, care and grooming services at the salon. Objects shown are illustrative.
         </motion.p>
 
         {/* 4 Photorealistic Spotlight Pedestal Product Cards */}
         <div className="mt-12 sm:mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {SHELF_PRODUCTS.map((product, index) => {
-            const qty = bagQuantities[product.id] ?? 0;
-            const justAdded = justAddedId === product.id;
-
+          {SALON_SHELF.map((product, index) => {
             return (
               <motion.article
                 key={product.id}
@@ -133,33 +117,18 @@ export function ShelfAndGiftSection({
                       {product.name}
                     </h3>
                     <p className="mt-0.5 font-mono text-[10px] tracking-[0.16em] text-white/45 uppercase">
-                      {product.size}
+                      {product.label}
                     </p>
                   </div>
-                  <span className="text-[15px] font-medium text-white/90 tabular-nums">
-                    ${product.price}
-                  </span>
                 </div>
 
                 <div className="mt-3.5">
                   <button
                     type="button"
-                    onClick={() => handleAdd(product)}
-                    aria-label={`Add ${product.name} ($${product.price}) to bag`}
-                    className={`inline-flex items-center gap-1.5 h-8 px-4 rounded-full text-[12px] font-medium border active:scale-[0.95] transition-all cursor-pointer whitespace-nowrap ${
-                      justAdded
-                        ? 'bg-white text-[#0A0A0A] border-white'
-                        : 'bg-transparent text-white/80 border-white/18 hover:bg-white hover:text-[#0A0A0A] hover:border-white'
-                    }`}
+                    onClick={() => onInquiry(product.service)}
+                    className="inline-flex items-center gap-1.5 h-8 px-4 rounded-full text-[12px] font-medium border border-white/18 hover:border-[#df5269] transition-colors"
                   >
-                    {justAdded ? (
-                      <>
-                        <Check className="w-3.5 h-3.5" />
-                        <span>Added</span>
-                      </>
-                    ) : (
-                      <span>{qty > 0 ? `Add (${qty})` : 'Add'}</span>
-                    )}
+                    Ask about this <ArrowUpRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </motion.article>
@@ -210,26 +179,26 @@ export function ShelfAndGiftSection({
               {/* Top mark + brand */}
               <div className="relative z-10 flex items-center justify-between">
                 <div className="space-y-3">
-                  <HardPartMark className="w-8 h-3.5 text-[#111111]" />
+                  <img src={logo} width="42" height="42" alt="" className="rounded-md" />
                   <p className="font-mono text-[11px] font-medium tracking-[0.2em] text-[#141414] uppercase">
-                    HARD PART
+                    KAICHII
                   </p>
                 </div>
                 <span className="font-mono text-[10px] tracking-[0.2em] text-black/45 uppercase">
-                  NO EXPIRY
+                  UNISEX SALON
                 </span>
               </div>
 
               {/* Center monumental metallic etched denomination */}
               <div className="relative z-10 my-auto">
                 <span className="text-[clamp(3.1rem,6vw,4.5rem)] font-light tracking-[-0.04em] leading-none text-[#0F0F0F] tabular-nums">
-                  ${printedAmount}
+                  {CARD_TITLES[printed]}
                 </span>
               </div>
 
               {/* Bottom embossed metadata */}
               <div className="relative z-10 flex items-center justify-between font-mono text-[10px] sm:text-[11px] tracking-[0.2em] text-black/60 uppercase">
-                <span>GIFT CARD · BEDFORD AVE, BROOKLYN</span>
+                <span>KAICHII · BYCULLA EAST</span>
               </div>
             </motion.div>
           </div>
@@ -243,32 +212,31 @@ export function ShelfAndGiftSection({
             className="lg:col-span-5"
           >
             <h3 className="text-[clamp(2.1rem,4vw,3.3rem)] leading-[1.06] tracking-[-0.03em] text-balance">
-              <span className="font-light text-white/90">A chair, </span>
-              <span className="font-extrabold text-white">gift-wrapped.</span>
+              <span className="font-light text-white/90">A look, </span>
+              <span className="font-extrabold text-white">finished.</span>
             </h3>
 
             <p className="mt-4 max-w-[360px] text-[14px] sm:text-[15px] leading-[1.55] text-white/55">
-              Sent by email in a minute, good for any service or product, never expires.
-            </p>
+              Ask the salon about hair styling, nails or makeup for your next occasion.</p>
 
             {/* Denomination Selector Buttons */}
-            <div className="mt-6 flex items-center gap-2.5" role="radiogroup" aria-label="Gift card amount">
-              {GIFT_AMOUNTS.map((amount) => {
-                const active = giftAmount === amount;
+            <div className="mt-6 flex flex-wrap items-center gap-2.5" role="radiogroup" aria-label="Finishing service">
+              {OPTIONS.map((option, amount) => {
+                const active = selected === amount;
                 return (
                   <button
                     key={amount}
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    onClick={() => handleSelectAmount(amount)}
+                    onClick={() => selectService(amount)}
                     className={`h-10 px-5 rounded-full text-[13px] font-semibold tabular-nums active:scale-[0.95] transition-all duration-200 cursor-pointer whitespace-nowrap ${
                       active
                         ? 'bg-white text-[#0A0A0A] shadow-sm'
                         : 'bg-transparent text-white/75 border border-white/18 hover:border-white/45 hover:text-white'
                     }`}
                   >
-                    ${amount}
+                    {CARD_TITLES[amount]}
                   </button>
                 );
               })}
@@ -277,10 +245,10 @@ export function ShelfAndGiftSection({
             <div className="mt-6">
               <button
                 type="button"
-                onClick={() => onSendGiftCard(giftAmount)}
-                className="group inline-flex items-center gap-3 h-11 pl-5 pr-1.5 rounded-full bg-white text-[#0A0A0A] text-[13px] font-semibold hover:bg-neutral-200 active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
+                onClick={() => onInquiry(OPTIONS[selected])}
+                className="group inline-flex items-center gap-3 h-11 pl-5 pr-1.5 rounded-full kaichii-action text-[13px] font-semibold hover:bg-neutral-200 active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
               >
-                <span>Send a gift card</span>
+                <span>Ask about this service</span>
                 <span className="w-8 h-8 rounded-full bg-[#0A0A0A] text-white flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                   <ArrowUpRight className="w-4 h-4" />
                 </span>

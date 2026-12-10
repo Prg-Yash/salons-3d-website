@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
-import { SERVICES, type ServiceItem } from '../data/shopData';
+import { SALON_MENU } from '../data/salonPresentation';
 import { FloatingServiceTool } from './BarberToolsArt';
 
 interface GuardMenuSectionProps {
-  onBookService: (service: ServiceItem) => void;
+  onBookService: (service: string) => void;
 }
 
 export function GuardMenuSection({ onBookService }: GuardMenuSectionProps) {
@@ -22,7 +22,7 @@ export function GuardMenuSection({ onBookService }: GuardMenuSectionProps) {
   const springTilt = useSpring(rawTilt, { stiffness: 170, damping: 20 });
   const reducedMotion = useReducedMotion();
 
-  const activeService = activeIndex !== null ? SERVICES[activeIndex] : null;
+  const activeService = activeIndex !== null ? SALON_MENU[activeIndex] : null;
 
   const handleRowActivate = (index: number, rowEl: HTMLDivElement | null) => {
     setActiveIndex(index);
@@ -69,8 +69,7 @@ export function GuardMenuSection({ onBookService }: GuardMenuSectionProps) {
           transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
           className="mt-4 max-w-[430px] text-[14px] sm:text-[15px] leading-[1.55] text-neutral-600"
         >
-          Prices include the wash, the hot towel on the neck and a line-up on the way out. No
-          surprises at the chair.
+          Explore cuts, colour, grooming and beauty services. Ask the salon for current prices.
         </motion.p>
 
         {/* Service list with spring-physics floating photorealistic studio barber tool */}
@@ -118,7 +117,7 @@ export function GuardMenuSection({ onBookService }: GuardMenuSectionProps) {
             </motion.div>
           )}
 
-          {SERVICES.map((service, index) => {
+          {SALON_MENU.map((service, index) => {
             const isActive = activeIndex === index;
             const isDimmed = activeIndex !== null && !isActive;
 
@@ -177,12 +176,12 @@ export function GuardMenuSection({ onBookService }: GuardMenuSectionProps) {
                       isDimmed ? 'text-black/24' : 'text-neutral-500'
                     }`}
                   >
-                    {service.durationMin} MIN
+                    {service.category}
                   </span>
 
                   {/* Price */}
                   <span
-                    className={`text-[18px] sm:text-[21px] tabular-nums text-right transition-all duration-200 ${
+                    className={`text-[12px] sm:text-[14px] text-right transition-all duration-200 ${
                       isActive
                         ? 'font-bold text-[#0A0A0A]'
                         : isDimmed
@@ -190,22 +189,22 @@ export function GuardMenuSection({ onBookService }: GuardMenuSectionProps) {
                           : 'font-medium text-[#0A0A0A]'
                     }`}
                   >
-                    ${service.price}
+                    On request
                   </span>
 
                   {/* Book Button */}
                   <div className="col-span-3 sm:col-span-1 flex justify-end mt-2 sm:mt-0">
                     <button
                       type="button"
-                      onClick={() => onBookService(service)}
-                      aria-label={`Book ${service.name} for $${service.price}`}
+                      onClick={() => onBookService(service.name)}
+                      aria-label={`Ask about ${service.name}`}
                       className={`inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full text-[12px] font-medium transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 active:scale-[0.96] ${
                         isActive
-                          ? 'bg-[#0A0A0A] text-white border border-[#0A0A0A] shadow-sm'
+                          ? 'kaichii-action border border-transparent shadow-sm'
                           : 'bg-transparent text-neutral-600 border border-black/15 hover:bg-[#0A0A0A] hover:text-white hover:border-[#0A0A0A]'
                       }`}
                     >
-                      <span>Book</span>
+                      <span>Ask</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -218,7 +217,7 @@ export function GuardMenuSection({ onBookService }: GuardMenuSectionProps) {
         {/* Kids pricing quiet metadata line */}
         <div className="mt-8 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.2em] text-neutral-600 uppercase">
           <span aria-hidden="true">•</span>
-          <span>KIDS UNDER 12 · $35 · WEEKDAYS BEFORE 4 PM</span>
+          <span>HAIR · BEAUTY · GROOMING</span>
         </div>
       </div>
     </section>

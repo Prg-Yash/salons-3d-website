@@ -1,18 +1,16 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Plus, Scissors, X } from 'lucide-react';
-import { FAQS } from '../data/shopData';
+import { SALON } from '../data/salon';
+import { SALON_FAQS } from '../data/salonPresentation';
+import logo from '../assets/images/kaichii-logo.jpg';
 
 interface LocationFooterSectionProps {
-  nextChairLabel: string;
   onOpenBooking: () => void;
-  onOpenHiring: () => void;
 }
 
 export function LocationFooterSection({
-  nextChairLabel,
   onOpenBooking,
-  onOpenHiring,
 }: LocationFooterSectionProps) {
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
 
@@ -34,16 +32,17 @@ export function LocationFooterSection({
             </p>
 
             <h2 className="mt-4 text-[clamp(2.4rem,4.8vw,3.95rem)] leading-[1.03] tracking-[-0.035em] text-balance">
-              <span className="block font-light text-white/90">Two blocks</span>
-              <span className="block font-extrabold text-white">from the L.</span>
+              <span className="block font-light text-white/90">Find Kaichii</span>
+              <span className="block font-extrabold text-white">in Byculla East.</span>
             </h2>
 
             <address className="not-italic mt-6 space-y-1 text-[15px] text-white/65">
-              <p>Bedford Ave &amp; N 7th St</p>
-              <p>Williamsburg, Brooklyn, NY 11249</p>
+              <p>{SALON.street}</p>
+              <p>{SALON.locality}</p>
+              <p>{SALON.city}</p>
               <p className="pt-1.5 font-semibold text-white tabular-nums">
-                <a href="tel:+17185550142" className="hover:underline">
-                  (718) 555-0142
+                <a href={SALON.telephone} className="hover:underline">
+                  {SALON.phone}
                 </a>
               </p>
             </address>
@@ -51,22 +50,14 @@ export function LocationFooterSection({
             {/* Hours Table */}
             <dl className="mt-8 border-t border-white/10 font-mono text-[11px] tracking-[0.14em] uppercase">
               <div className="flex items-center justify-between py-3.5 border-b border-white/10">
-                <dt className="text-white/90">MON – FRI · TODAY</dt>
-                <dd className="text-white tabular-nums">9 AM – 9 PM</dd>
-              </div>
-              <div className="flex items-center justify-between py-3.5 border-b border-white/10">
-                <dt className="text-white/50">SATURDAY</dt>
-                <dd className="text-white/80 tabular-nums">9 AM – 8 PM</dd>
-              </div>
-              <div className="flex items-center justify-between py-3.5 border-b border-white/10">
-                <dt className="text-white/50">SUNDAY</dt>
-                <dd className="text-white/80 tabular-nums">10 AM – 6 PM</dd>
+                <dt className="text-white/90">LISTED HOURS</dt>
+                <dd className="text-white tabular-nums">{SALON.hours}</dd>
               </div>
             </dl>
 
             <div className="mt-6">
               <span className="inline-block px-3.5 py-1.5 rounded-full border border-white/15 font-mono text-[10px] tracking-[0.18em] text-white/75 uppercase">
-                WALK-INS TILL 6
+                CALL TO CONFIRM HOURS
               </span>
             </div>
           </motion.div>
@@ -76,7 +67,7 @@ export function LocationFooterSection({
             <div
               className="relative w-full aspect-[16/10.5] rounded-[22px] bg-[#111214] border border-white/10 overflow-hidden"
               role="img"
-              aria-label="Map showing a 4 minute walk from Bedford Ave L train station to Hard Part barbershop at Bedford Ave and N 7th St"
+              aria-label="Illustrated locator for Kaichii Unisex Salon in Byculla East"
             >
               <svg
                 viewBox="0 0 640 420"
@@ -116,7 +107,7 @@ export function LocationFooterSection({
                   letterSpacing="2"
                   transform="rotate(-31 445 140)"
                 >
-                  BEDFORD AVE
+                  A.G. PAWAR MARG
                 </text>
                 <text
                   x="138"
@@ -127,7 +118,7 @@ export function LocationFooterSection({
                   letterSpacing="1.8"
                   transform="rotate(59 138 156)"
                 >
-                  N 7TH ST
+                  GHODAPDEO
                 </text>
                 <text
                   x="336"
@@ -138,20 +129,20 @@ export function LocationFooterSection({
                   letterSpacing="1.8"
                   transform="rotate(59 336 286)"
                 >
-                  N 6TH ST
+                  BYCULLA EAST
                 </text>
 
                 {/* Animated Self-Drawing Walking Path from L Station to Hard Part */}
                 <motion.path
                   d="M 192 292 L 325 212 L 368 258 L 468 214"
-                  stroke="#FFFFFF"
+                  stroke="#ff536b"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   initial={{ pathLength: 0, opacity: 0.4 }}
                   whileInView={{ pathLength: 1, opacity: 1 }}
                   viewport={{ once: true, amount: 0.4 }}
-                  transition={{ duration: 1.35, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.92, ease: [0.16, 1, 0.3, 1] }}
                 />
 
                 {/* L Train Subway Marker */}
@@ -165,7 +156,7 @@ export function LocationFooterSection({
                   fontSize="10.5"
                   letterSpacing="1.8"
                 >
-                  L · BEDFORD AV
+                  MUMBAI
                 </text>
 
                 {/* Hard Part Barbershop Marker with pulsing studio beacon */}
@@ -178,7 +169,7 @@ export function LocationFooterSection({
                   transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
                   style={{ transformOrigin: '468px 214px' }}
                 />
-                <circle cx="468" cy="214" r="10.5" fill="#FFFFFF" />
+                <circle cx="468" cy="214" r="10.5" fill="#ff536b" />
                 <text
                   x="468"
                   y="248"
@@ -189,13 +180,13 @@ export function LocationFooterSection({
                   fontWeight="500"
                   letterSpacing="2"
                 >
-                  HARD PART
+                  KAICHII
                 </text>
               </svg>
             </div>
 
             <p className="mt-3 font-mono text-[10px] sm:text-[11px] tracking-[0.2em] text-white/45 uppercase">
-              4 MIN WALK FROM BEDFORD AV (L)
+              <a href={SALON.directions} target="_blank" rel="noreferrer" className="kaichii-link inline-flex items-center gap-2">Get directions <ArrowUpRight className="w-3.5 h-3.5" /></a>
             </p>
           </div>
         </div>
@@ -210,7 +201,7 @@ export function LocationFooterSection({
           </div>
 
           <div className="lg:col-span-8 border-t border-white/10">
-            {FAQS.map((faq) => {
+            {SALON_FAQS.map((faq) => {
               const isOpen = openFaqId === faq.id;
               return (
                 <div key={faq.id} className="border-b border-white/10">
@@ -262,35 +253,31 @@ export function LocationFooterSection({
               <Scissors className="w-4 h-4" />
             </span>
             <p className="text-[14px] sm:text-[15px] text-white/65">
-              Now hiring:{' '}
-              <strong className="font-semibold text-white">two chairs to rent</strong> · steady
-              clientele, your hours, your book.
+              See Kaichii’s latest salon work on Instagram.
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenHiring}
+          <a href={SALON.instagram} target="_blank" rel="noreferrer"
             className="self-start sm:self-auto inline-flex items-center justify-center h-9 px-5 rounded-full border border-white/20 text-[12px] font-medium text-white/90 hover:bg-white hover:text-[#0A0A0A] active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap shrink-0"
           >
-            Apply
-          </button>
+            Instagram
+          </a>
         </motion.div>
 
         {/* Part 4: Monumental Closing CTA & Edge-to-Edge "hard part" Wordmark */}
         <div className="mt-20 sm:mt-24 pt-12 border-t border-white/10">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <h2 className="text-[clamp(1.75rem,3.4vw,2.85rem)] leading-[1.08] tracking-[-0.03em]">
-              <span className="font-light text-white/90">The chair is free </span>
-              <span className="font-extrabold text-white">at {nextChairLabel}.</span>
+              <span className="font-light text-white/90">Plan your </span>
+              <span className="font-extrabold text-white">next visit.</span>
             </h2>
 
             <button
               type="button"
               onClick={onOpenBooking}
-              className="self-start sm:self-auto group inline-flex items-center gap-3 h-11 pl-5 pr-1.5 rounded-full bg-white text-[#0A0A0A] text-[13px] font-semibold hover:bg-neutral-200 active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className="self-start sm:self-auto group inline-flex items-center gap-3 h-11 pl-5 pr-1.5 rounded-full kaichii-action text-[13px] font-semibold hover:bg-neutral-200 active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap shrink-0"
             >
-              <span>Book a chair</span>
+              <span>Book a visit</span>
               <span className="w-8 h-8 rounded-full bg-[#0A0A0A] text-white flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                 <ArrowUpRight className="w-4 h-4" />
               </span>
@@ -307,10 +294,10 @@ export function LocationFooterSection({
             aria-hidden="true"
           >
             <span className="footer-wordmark-hard text-[clamp(4.4rem,16.5vw,14.5rem)] font-extralight">
-              hard{' '}
+              kaichii{' '}
             </span>
             <span className="footer-wordmark-part text-[clamp(4.4rem,16.5vw,14.5rem)] font-black">
-              part
+              salon
             </span>
           </motion.div>
 
@@ -321,31 +308,31 @@ export function LocationFooterSection({
                 Services
               </a>
               <a href="#barbers" className="hover:text-white transition-colors">
-                Barbers
+                Mirrors
               </a>
               <a href="#book" className="hover:text-white transition-colors">
                 The book
               </a>
               <a href="#club" className="hover:text-white transition-colors">
-                Club
+                Care
               </a>
               <a href="#shop" className="hover:text-white transition-colors">
-                Shop
+                Styling
               </a>
               <a href="#visit" className="hover:text-white transition-colors">
                 Visit
               </a>
               <a
-                href="#top"
+                href={SALON.instagram} target="_blank" rel="noreferrer"
                 className="hover:text-white transition-colors"
-                aria-label="Instagram (@hardpart.bk)"
+                aria-label={`Instagram (${SALON.instagramHandle})`}
               >
                 Instagram
               </a>
             </nav>
 
             <p className="font-mono text-[10px] tracking-[0.14em] text-white/35 uppercase md:text-right">
-              BEDFORD AVE &amp; N 7TH ST · WILLIAMSBURG, BROOKLYN · OPEN DAILY
+              <a href="#top" aria-label="Back to top" className="inline-flex items-center gap-2"><img src={logo} width="32" height="32" alt="" className="rounded-full" /> KAICHII UNISEX SALON</a>
             </p>
           </div>
         </div>

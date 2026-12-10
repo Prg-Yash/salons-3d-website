@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, ShoppingBag } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import logo from '../assets/images/kaichii-logo.jpg';
 
 interface NavbarProps {
   onOpenBooking: () => void;
-  bagCount: number;
-  onOpenBag: () => void;
 }
 
 export function HardPartMark({ className = 'w-6 h-3' }: { className?: string }) {
@@ -20,7 +19,7 @@ export function HardPartMark({ className = 'w-6 h-3' }: { className?: string }) 
   );
 }
 
-export function Navbar({ onOpenBooking, bagCount, onOpenBag }: NavbarProps) {
+export function Navbar({ onOpenBooking }: NavbarProps) {
   const [overLightSection, setOverLightSection] = useState(false);
 
   useEffect(() => {
@@ -56,8 +55,8 @@ export function Navbar({ onOpenBooking, bagCount, onOpenBag }: NavbarProps) {
             overLightSection ? 'text-[#0A0A0A]' : 'text-white'
           }`}
         >
-          <HardPartMark className="w-6 h-3" />
-          <span className="text-[13px] font-bold tracking-[0.18em] uppercase">HARD PART</span>
+          <img src={logo} width="35" height="35" alt="" className="rounded-full" />
+          <span className="text-[13px] font-bold tracking-[0.18em] uppercase">KAICHII</span>
         </a>
 
         {/* Zone 2: 5 Single-Line Navigation Links */}
@@ -75,19 +74,19 @@ export function Navbar({ onOpenBooking, bagCount, onOpenBag }: NavbarProps) {
             href="#barbers"
             className="text-[13px] font-normal text-white/75 hover:text-white transition-colors whitespace-nowrap shrink-0"
           >
-            Barbers
+            Mirrors
           </a>
           <a
             href="#club"
             className="text-[13px] font-normal text-white/75 hover:text-white transition-colors whitespace-nowrap shrink-0"
           >
-            Club
+            Care
           </a>
           <a
             href="#shop"
             className="text-[13px] font-normal text-white/75 hover:text-white transition-colors whitespace-nowrap shrink-0"
           >
-            Shop
+            Styling
           </a>
           <a
             href="#visit"
@@ -99,21 +98,10 @@ export function Navbar({ onOpenBooking, bagCount, onOpenBag }: NavbarProps) {
 
         {/* Zone 3: Primary Action (+ conditional bag button when items added) */}
         <div className="pointer-events-auto flex items-center gap-2.5 shrink-0">
-          {bagCount > 0 && (
-            <button
-              type="button"
-              onClick={onOpenBag}
-              aria-label={`Open shopping bag with ${bagCount} items`}
-              className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full bg-[#141414] border border-white/15 text-white text-xs font-mono hover:border-white/35 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span className="tabular-nums">{bagCount}</span>
-            </button>
-          )}
           <button
             type="button"
             onClick={onOpenBooking}
-            className="group inline-flex items-center gap-2.5 h-10 pl-4 pr-1.5 rounded-full bg-white text-[#0A0A0A] text-[13px] font-medium hover:bg-neutral-100 transition-colors shadow-[0_6px_24px_rgba(0,0,0,0.35)] cursor-pointer whitespace-nowrap shrink-0"
+            className="group inline-flex items-center gap-2.5 h-10 pl-4 pr-1.5 rounded-full kaichii-action text-[13px] font-medium hover:bg-neutral-100 transition-colors shadow-[0_6px_24px_rgba(0,0,0,0.35)] cursor-pointer whitespace-nowrap shrink-0"
           >
             <span>Book</span>
             <span className="w-7 h-7 rounded-full bg-[#0A0A0A] text-white flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">

@@ -1,6 +1,6 @@
 {
-  "name": "HARD PART — Williamsburg Barbershop",
-  "description": "Precision fades, tapers, scissor cuts, and hot-towel shaves on Bedford Ave, Williamsburg, Brooklyn. Book your barber in under a minute.",
+  "name": "Kaichii Unisex Salon | Byculla East, Mumbai",
+  "description": "Custom haircuts, colour, hair treatments and beauty at Kaichii Unisex Salon in Byculla East, Mumbai.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

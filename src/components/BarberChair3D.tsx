@@ -530,7 +530,7 @@ export function BarberChair3D({
     const height = container.clientHeight || 700;
 
     renderer.setSize(width, height);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 0.8 : Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.98;
@@ -544,8 +544,10 @@ export function BarberChair3D({
 
     // Studio environment map for crisp chrome specular reflections
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    const studio = new RoomEnvironment();
+    const envRT = pmrem.fromScene(studio, 0.04, 0.1, 100, { size: isSoftwareGl ? 64 : 256 });
     scene.environment = envRT.texture;
+    studio.dispose();
     pmrem.dispose();
 
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 50);
@@ -691,8 +693,9 @@ export function BarberChair3D({
     let disposed = false;
     let lastTime = performance.now();
     const restingAngle = -0.14;
-    const openingAngle = -2.87;
-    let currentRotY = introRef.current.pending ? openingAngle : restingAngle;
+    const openingAngle = Math.PI - 0.14;
+    let entranceComplete = !introRef.current.pending && introRef.current.startedAt === null;
+    let currentRotY = entranceComplete ? restingAngle : openingAngle;
     chairGroup.rotation.y = currentRotY;
     let currentLightX = 0.5;
     let currentLightY = 3.8;
@@ -706,87 +709,98 @@ export function BarberChair3D({
     );
     observer.observe(container);
 
-    const afterDraw = (cb: () => void) => {
-      const gl = renderer.getContext() as WebGL2RenderingContext;
+    const gl = renderer.getContext() as WebGL2RenderingContext;
+    let pendingSync: WebGLSync | null = null;
+    const afterDraw = (cb: () => void, drawnAt: number) => {
+      const waitForNextFrame = () => {
+        frameId = window.setTimeout(cb, Math.max(0, 1000 / 30 - (performance.now() - drawnAt)));
+      };
       if (typeof gl.fenceSync === 'function') {
         const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        pendingSync = sync;
         gl.flush();
         const poll = () => {
-          if (disposed) return;
+          if (disposed || gl.isContextLost()) return;
           const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
           if (state === gl.UNSIGNALED) {
             frameId = window.setTimeout(poll, 8);
           } else {
             if (sync) gl.deleteSync(sync);
-            frameId = window.setTimeout(cb, 30);
+            pendingSync = null;
+            waitForNextFrame();
           }
         };
         frameId = window.setTimeout(poll, 8);
       } else {
-        frameId = window.setTimeout(cb, 100);
+        waitForNextFrame();
       }
     };
 
     const tick = () => {
-      if (disposed) return;
+      if (disposed || gl.isContextLost()) return;
       const now = performance.now();
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.min(0.075, (now - lastTime) / 1000);
       lastTime = now;
 
-      if (isVisible && !document.hidden) {
-        const px = pointerRef.current.x; // -1..1
-        const py = pointerRef.current.y; // -1..1
-        const scrollTurn = (scrollTurnRef?.current ?? 0) * 0.92;
-
-        if (!dragActiveRef.current) {
-          dragOffsetRef.current += dragVelocityRef.current * dt * 60;
-          dragVelocityRef.current *= Math.pow(0.92, dt * 60);
-          if (Math.abs(dragVelocityRef.current) < 0.0002) dragVelocityRef.current = 0;
-        }
-
-        const targetRotY =
-          restingAngle +
-          px * 0.64 +
-          dragOffsetRef.current + scrollTurn;
-
-        const { pending, startedAt } = introRef.current;
-        const turn = startedAt === null ? 1 : THREE.MathUtils.smoothstep(now - startedAt, 410, 1460);
-        if (pending || turn < 1) {
-          currentRotY = THREE.MathUtils.lerp(openingAngle, targetRotY, pending ? 0 : turn);
-        } else {
-          currentRotY = THREE.MathUtils.damp(currentRotY, targetRotY, 6.2, dt);
-        }
-        chairGroup.rotation.y = currentRotY;
-        // Subtle hydraulic poise pitch responding to vertical cursor position
-        chairGroup.rotation.x = THREE.MathUtils.damp(chairGroup.rotation.x, py * 0.05, 4.5, dt);
-
-        // Cursor-following studio spotlight ("The light follows you.")
-        const targetLightX = px * 4.2;
-        const targetLightY = 4.0 - py * 1.1;
-        currentLightX = THREE.MathUtils.damp(currentLightX, targetLightX, 6.2, dt);
-        currentLightY = THREE.MathUtils.damp(currentLightY, targetLightY, 6.2, dt);
-
-        spotLight.position.set(currentLightX, currentLightY + 0.5, 2.45);
-        spotLight.target.position.set(currentLightX * 0.34, 1.02 - py * 0.32, 0);
-        spotLight.target.updateMatrixWorld();
-
-        keyLight.position.set(currentLightX * 1.3 + 0.9, currentLightY, 3.3);
-        rimLight.position.set(-currentLightX * 1.15 - 1.4, 2.95, -2.5);
-        frontFill.position.set(currentLightX * 0.85, 1.55 - py * 0.55, 2.85);
-
-        renderer.render(scene, camera);
+      const { pending, startedAt } = introRef.current;
+      if (!isVisible || document.hidden || pending) {
+        frameId = window.setTimeout(tick, pending ? 32 : 120);
+        return;
       }
 
+      const px = pointerRef.current.x; // -1..1
+      const py = pointerRef.current.y; // -1..1
+      const scrollTurn = (scrollTurnRef?.current ?? 0) * 0.92;
+
+      if (!dragActiveRef.current) {
+        dragOffsetRef.current += dragVelocityRef.current * dt * 60;
+        dragVelocityRef.current *= Math.pow(0.92, dt * 60);
+        if (Math.abs(dragVelocityRef.current) < 0.0002) dragVelocityRef.current = 0;
+      }
+
+      const targetRotY =
+        restingAngle +
+        px * 0.64 +
+        dragOffsetRef.current + scrollTurn;
+
+      if (!entranceComplete) {
+        const turn = startedAt === null ? 1 : THREE.MathUtils.smoothstep(now - startedAt, 480, 1240);
+        currentRotY = THREE.MathUtils.lerp(openingAngle, targetRotY, turn);
+        entranceComplete = turn === 1;
+      } else {
+        currentRotY = THREE.MathUtils.damp(currentRotY, targetRotY, 6.2, dt);
+      }
+      chairGroup.rotation.y = currentRotY;
+      // Subtle hydraulic poise pitch responding to vertical cursor position
+      chairGroup.rotation.x = THREE.MathUtils.damp(chairGroup.rotation.x, py * 0.05, 4.5, dt);
+
+      // Cursor-following studio spotlight ("The light follows you.")
+      const targetLightX = px * 4.2;
+      const targetLightY = 4.0 - py * 1.1;
+      currentLightX = THREE.MathUtils.damp(currentLightX, targetLightX, 6.2, dt);
+      currentLightY = THREE.MathUtils.damp(currentLightY, targetLightY, 6.2, dt);
+
+      spotLight.position.set(currentLightX, currentLightY + 0.5, 2.45);
+      spotLight.target.position.set(currentLightX * 0.34, 1.02 - py * 0.32, 0);
+      spotLight.target.updateMatrixWorld();
+
+      keyLight.position.set(currentLightX * 1.3 + 0.9, currentLightY, 3.3);
+      rimLight.position.set(-currentLightX * 1.15 - 1.4, 2.95, -2.5);
+      frontFill.position.set(currentLightX * 0.85, 1.55 - py * 0.55, 2.85);
+
+      renderer.render(scene, camera);
+
       if (isSoftwareGl) {
-        afterDraw(tick);
+        afterDraw(tick, now);
       } else {
         frameId = requestAnimationFrame(tick);
       }
     };
 
+    const firstDrawAt = performance.now();
     renderer.render(scene, camera);
     if (isSoftwareGl) {
-      afterDraw(tick);
+      afterDraw(tick, firstDrawAt);
     } else {
       frameId = requestAnimationFrame(tick);
     }
@@ -795,6 +809,7 @@ export function BarberChair3D({
       disposed = true;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
+      if (pendingSync && !gl.isContextLost()) gl.deleteSync(pendingSync);
       observer.disconnect();
       window.removeEventListener('resize', onResize);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
@@ -853,7 +868,7 @@ export function BarberChair3D({
           <span className="font-mono text-[10px] tracking-[0.2em] text-white/60 uppercase">
             BELMONT CLASSIC CHAIR
           </span>
-          <span className="mt-2 text-2xl font-light text-white">Bedford Ave</span>
+          <span className="mt-2 text-2xl font-light text-white">Kaichii Salon</span>
         </div>
       </div>
     );

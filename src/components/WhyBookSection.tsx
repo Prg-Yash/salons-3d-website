@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView } from 'motion/react';
-import { WHY_BOOK_PROMISES } from '../data/shopData';
+import { VISIT_NOTES } from '../data/salonPresentation';
 import { WhyBookTools3D } from './WhyBookTools3D';
 
 export function WhyBookSection() {
   const [activePromiseIdx, setActivePromiseIdx] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const prepareTools = useInView(stageRef, { once: true, margin: '320px' });
-  const currentPromise = WHY_BOOK_PROMISES[activePromiseIdx];
+  const currentPromise = VISIT_NOTES[activePromiseIdx];
 
   return (
     <section
@@ -40,9 +40,9 @@ export function WhyBookSection() {
             transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-20 pointer-events-none max-w-[680px] mx-auto text-center text-[clamp(2rem,4.5vw,3.85rem)] leading-[1.06] tracking-[-0.035em] px-4 text-balance"
           >
-            <span className="block font-light text-[#0A0A0A]">Nobody should have to</span>
-            <span className="block font-light text-[#0A0A0A]">DM a barber at midnight</span>
-            <span className="block font-extrabold text-[#0A0A0A]">for a 2 pm chair.</span>
+            <span className="block font-light text-[#0A0A0A]">Good hair starts with</span>
+            <span className="block font-light text-[#0A0A0A]">a conversation.</span>
+            <span className="block font-extrabold text-[#0A0A0A]">See you in Byculla.</span>
           </motion.h2>
         </div>
 
@@ -51,8 +51,8 @@ export function WhyBookSection() {
           <motion.button
             type="button"
             whileTap={{ scale: 0.96 }}
-            onClick={() => setActivePromiseIdx((prev) => (prev + 1) % WHY_BOOK_PROMISES.length)}
-            className="relative overflow-hidden inline-flex items-center gap-3.5 px-6 py-3.5 rounded-full bg-[#0A0A0A] text-white shadow-[0_18px_40px_rgba(0,0,0,0.24)] hover:bg-neutral-900 transition-colors cursor-pointer min-h-[52px]"
+            onClick={() => setActivePromiseIdx((prev) => (prev + 1) % VISIT_NOTES.length)}
+            className="relative overflow-hidden inline-flex items-center gap-3.5 px-6 py-3.5 rounded-full kaichii-action shadow-[0_18px_40px_rgba(0,0,0,0.24)] hover:bg-neutral-900 transition-colors cursor-pointer min-h-[52px]"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -75,7 +75,7 @@ export function WhyBookSection() {
 
           {/* Direct selector buttons for keyboard & fast switching */}
           <div className="flex items-center gap-5 font-mono text-[10px] tracking-[0.18em] uppercase text-neutral-500">
-            {WHY_BOOK_PROMISES.map((item, idx) => (
+            {VISIT_NOTES.map((item, idx) => (
               <button
                 key={item.id}
                 type="button"

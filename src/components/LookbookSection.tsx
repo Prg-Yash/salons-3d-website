@@ -1,9 +1,17 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { BARBERS, LOOKBOOK_CUTS, type LookbookCut } from '../data/shopData';
+import { LOOKBOOK_CUTS } from '../data/shopData';
+import { SALON } from '../data/salon';
+import skinFade from '../assets/images/lookbook_skin_fade_1796905078594.jpg';
+import curlTaper from '../assets/images/lookbook_curl_taper_1796905078934.jpg';
+import frenchCrop from '../assets/images/lookbook_french_crop_1796905076301.jpg';
+import beardFade from '../assets/images/lookbook_beard_fade_1796905083080.jpg';
+
+const photos = [skinFade, curlTaper, frenchCrop, skinFade, frenchCrop, beardFade];
+const looks = LOOKBOOK_CUTS.map((cut, index) => ({ ...cut, photo: photos[index], category: index === 5 ? 'Grooming' : [1, 4].includes(index) ? 'Texture' : 'Cuts' }));
 
 interface LookbookSectionProps {
-  onBookCut: (cut: LookbookCut) => void;
+  onBookCut: (service: string) => void;
 }
 
 export function LookbookSection({ onBookCut }: LookbookSectionProps) {
@@ -12,8 +20,8 @@ export function LookbookSection({ onBookCut }: LookbookSectionProps) {
 
   const filteredCuts =
     selectedBarber === 'all'
-      ? LOOKBOOK_CUTS
-      : LOOKBOOK_CUTS.filter((cut) => cut.barberId === selectedBarber);
+      ? looks
+      : looks.filter((cut) => cut.category === selectedBarber);
 
   const toggleAngle = (id: string) => {
     setFlippedCutIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -21,7 +29,7 @@ export function LookbookSection({ onBookCut }: LookbookSectionProps) {
 
   const tabs = [
     { id: 'all', label: 'All' },
-    ...BARBERS.map((b) => ({ id: b.id, label: b.name })),
+    ...['Cuts', 'Texture', 'Grooming'].map((label) => ({ id: label, label })),
   ];
 
   return (
@@ -47,15 +55,16 @@ export function LookbookSection({ onBookCut }: LookbookSectionProps) {
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           className="mt-4 text-[clamp(2.4rem,5.2vw,4.35rem)] leading-[1.03] tracking-[-0.035em] text-balance"
         >
-          <span className="font-light text-white/90">See the back </span>
-          <span className="font-extrabold text-white">before you sit.</span>
+          <span className="font-light text-white/90">Find your </span>
+          <span className="font-extrabold text-white">next look.</span>
         </motion.h2>
 
+        <p className="mt-3 text-sm text-white/65">Style references. See Kaichii’s salon work on <a className="kaichii-link" href={SALON.instagram} target="_blank" rel="noreferrer">Instagram</a>.</p>
         {/* Interactive Barber Filter Bar with Spring Sliding Pill */}
         <div
           className="mt-7 flex items-center gap-2.5 flex-wrap"
           role="tablist"
-          aria-label="Filter haircuts by barber"
+          aria-label="Filter styling ideas"
         >
           {tabs.map((tab) => {
             const active = selectedBarber === tab.id;
@@ -68,7 +77,7 @@ export function LookbookSection({ onBookCut }: LookbookSectionProps) {
                 onClick={() => setSelectedBarber(tab.id)}
                 className={`relative h-9 px-4 rounded-full text-[12px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'text-[#0A0A0A]'
+                    ? 'text-white'
                     : 'text-white/65 border border-white/15 hover:border-white/35 hover:text-white'
                 }`}
               >
@@ -76,7 +85,7 @@ export function LookbookSection({ onBookCut }: LookbookSectionProps) {
                   <motion.span
                     layoutId="lookbookFilterPill"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-white"
+                    className="absolute inset-0 rounded-full bg-[#b51e38]"
                     aria-hidden="true"
                   />
                 )}
@@ -118,15 +127,15 @@ export function LookbookSection({ onBookCut }: LookbookSectionProps) {
                   >
                     {/* Main Studio Portrait */}
                     <img
-                      src={cut.image}
-                      alt={`${cut.title} haircut by ${cut.barberName}`}
+                      src={cut.photo} loading="lazy"
+                      alt={cut.title}
                       referrerPolicy="no-referrer"
                       className={`lookbook-portrait w-full h-full object-cover ${cut.imagePosition} grayscale`}
                     />
 
                     {/* Top-left hover cue */}
                     <div className="absolute top-3.5 left-3.5 z-20 flex items-center gap-2 font-mono text-[9px] sm:text-[10px] tracking-[0.18em] text-white/80 uppercase bg-black/65 px-2.5 py-1 rounded-full border border-white/15">
-                      <span>{isFlipped ? 'BACK SPEC' : cut.hoverBadge}</span>
+                      <span>{isFlipped ? 'STYLE NOTES' : 'STYLE REFERENCE'}</span>
                     </div>
 
                     {/* Technical back-view overlay revealed on hover or tap */}
@@ -139,7 +148,7 @@ export function LookbookSection({ onBookCut }: LookbookSectionProps) {
                     >
                       <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-white/75 uppercase">
                         <span>{cut.guardSpec}</span>
-                        <span>{cut.holdWeeks}</span>
+                        <span>{cut.category}</span>
                       </div>
                       <p className="mt-1.5 text-[12px] leading-snug text-white/85">
                         {cut.backAngleNote}
@@ -155,15 +164,15 @@ export function LookbookSection({ onBookCut }: LookbookSectionProps) {
                       </h3>
                       <button
                         type="button"
-                        onClick={() => onBookCut(cut)}
+                        onClick={() => onBookCut(cut.category === 'Grooming' ? 'Beard styling & trimming' : 'Men?s haircut')}
                         className="mt-1 font-mono text-[10px] tracking-[0.18em] text-white/55 hover:text-white uppercase transition-colors cursor-pointer"
                       >
-                        BOOK THIS CUT
+                        ASK ABOUT THIS LOOK
                       </button>
                     </div>
 
                     <span className="text-[16px] font-medium text-white/85 tabular-nums">
-                      ${cut.price}
+                      {cut.category}
                     </span>
                   </div>
                 </motion.article>

@@ -1,14 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import logo from '../assets/images/kaichii-logo.jpg';
 
-const CUT_DURATION = 1380;
-const SPLIT_START = 1780;
-const SPLIT_DURATION = 1080;
-
-// Time (ms) to distance along the cut, including the razor clearing the left edge.
-const CUT_BEATS = [
-  [0, 0], [140, 0.03], [360, 0.15], [500, 0.29],
-  [680, 0.55], [860, 0.82], [1060, 0.94], [1380, 1],
-] as const;
+const OPENING_HOLD_MS = 650;
+const CUT_MS = 1720;
+const SEAM_GLOW_MS = 500;
+const REVEAL_MS = 1400;
+type IntroPhase = 'holding' | 'cutting' | 'glowing' | 'splitting';
 
 function seamPath(width: number, height: number) {
   const point = (x: number, y: number) => `${x * width} ${y * height}`;
@@ -17,17 +14,6 @@ function seamPath(width: number, height: number) {
 }
 
 const SEAM = seamPath(1, 1);
-
-function cutProgress(elapsed: number) {
-  for (let i = 1; i < CUT_BEATS.length; i++) {
-    const [endTime, endProgress] = CUT_BEATS[i];
-    if (elapsed > endTime) continue;
-    const [startTime, startProgress] = CUT_BEATS[i - 1];
-    return startProgress + (endProgress - startProgress) *
-      ((elapsed - startTime) / (endTime - startTime));
-  }
-  return 1;
-}
 
 function paintHair(canvas: HTMLCanvasElement) {
   const width = Math.min(window.innerWidth, 1440);
@@ -74,19 +60,19 @@ function paintHair(canvas: HTMLCanvasElement) {
 }
 
 interface RazorIntroProps {
-  onRevealStart: () => void;
+  onRevealStart: (startedAt: number) => void;
   onComplete: () => void;
+  onSkip: () => void;
 }
 
-export function RazorIntro({ onRevealStart, onComplete }: RazorIntroProps) {
+export function RazorIntro({ onRevealStart, onComplete, onSkip }: RazorIntroProps) {
   const intro = useRef<HTMLDivElement>(null);
   const topHair = useRef<HTMLCanvasElement>(null);
   const bottomHair = useRef<HTMLCanvasElement>(null);
   const path = useRef<SVGPathElement>(null);
   const halo = useRef<SVGPathElement>(null);
   const razor = useRef<HTMLDivElement>(null);
-  const beginSplit = useRef<() => void>(() => {});
-  const [splitting, setSplitting] = useState(false);
+  const [phase, setPhase] = useState<IntroPhase>('holding');
 
   useLayoutEffect(() => {
     const stage = intro.current;
@@ -106,64 +92,90 @@ export function RazorIntro({ onRevealStart, onComplete }: RazorIntroProps) {
     bottom.getContext('2d')?.drawImage(top, 0, 0);
 
     let length = 0;
+    let progress = 0;
+    const drawSeam = () => stage.style.setProperty('--cut-offset', `${length * (1 - progress)}px`);
     const fitSeam = () => {
       const outline = seamPath(stage.clientWidth, stage.clientHeight);
       curve.setAttribute('d', outline);
       glow.setAttribute('d', outline);
       length = curve.getTotalLength();
       stage.style.setProperty('--cut-length', `${length}px`);
+      drawSeam();
     };
     fitSeam();
     const resize = new ResizeObserver(fitSeam);
     resize.observe(stage);
 
     let frame = 0;
-    let finishTimer = 0;
-    let split = false;
-    beginSplit.current = () => {
-      if (split) return;
-      split = true;
-      cancelAnimationFrame(frame);
-      setSplitting(true);
-      onRevealStart();
-      finishTimer = window.setTimeout(onComplete, SPLIT_DURATION);
-    };
+    let timer = 0;
+    let cutFinished = false;
 
     let start: number | undefined;
     const tick = (now: number) => {
+      if (start === undefined) tool.style.setProperty('--razor-visible', 'visible');
       start ??= now;
       const elapsed = now - start;
-      if (elapsed >= SPLIT_START) {
-        beginSplit.current();
+      if (elapsed >= CUT_MS + SEAM_GLOW_MS) {
+        setPhase('splitting');
         return;
       }
 
-      const progress = cutProgress(elapsed);
-      const point = curve.getPointAtLength(length * progress);
-      const before = curve.getPointAtLength(Math.max(0, length * progress - 4));
-      const after = curve.getPointAtLength(Math.min(length, length * progress + 4));
-      const tangent = Math.atan2(before.y - after.y, before.x - after.x);
-      const flash = Math.max(0, 1 - Math.abs(elapsed - 1540) / 180);
-
-      stage.style.setProperty('--cut-offset', `${length * (1 - progress)}px`);
-      stage.style.setProperty('--cut-glow', String(flash));
-      stage.style.setProperty('--cut-light', String(1 - Math.max(0, elapsed - 1610) / 170));
-      tool.style.transform = `translate3d(${point.x}px, ${point.y}px, 0) rotate(${tangent}rad)`;
-      tool.style.visibility = elapsed < CUT_DURATION ? 'visible' : 'hidden';
+      if (elapsed < CUT_MS) {
+        const time = elapsed / CUT_MS;
+        progress = time * time * (3 - 2 * time);
+        const distance = length * progress;
+        const point = curve.getPointAtLength(distance);
+        const before = curve.getPointAtLength(Math.max(0, distance - 4));
+        const after = curve.getPointAtLength(Math.min(length, distance + 4));
+        const tangent = Math.atan2(before.y - after.y, before.x - after.x);
+        drawSeam();
+        tool.style.transform = `translate3d(${point.x}px, ${point.y}px, 0) rotate(${tangent}rad)`;
+      } else {
+        if (!cutFinished) {
+          cutFinished = true;
+          setPhase('glowing');
+          progress = 1;
+          drawSeam();
+        }
+        const glowProgress = (elapsed - CUT_MS) / SEAM_GLOW_MS;
+        stage.style.setProperty('--cut-glow', String(Math.sin(Math.PI * glowProgress)));
+        stage.style.setProperty('--cut-light', String(Math.min(1, (1 - glowProgress) / 0.42)));
+      }
       frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
+
+    // Start the hold once the intro can be painted, even if the 3D scene took time to load.
+    frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => {
+        setPhase('cutting');
+        frame = requestAnimationFrame(tick);
+      }, OPENING_HOLD_MS);
+    });
 
     return () => {
       cancelAnimationFrame(frame);
-      window.clearTimeout(finishTimer);
+      window.clearTimeout(timer);
       resize.disconnect();
       root.style.overflow = previousOverflow;
     };
-  }, [onComplete, onRevealStart]);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (phase !== 'splitting') return;
+    onRevealStart(performance.now());
+    // Keep the overlay until the CSS handoff has had a frame to start.
+    let timer = 0;
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(onComplete, REVEAL_MS);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [phase, onComplete, onRevealStart]);
 
   return (
-    <div ref={intro} data-testid="razor-intro" data-phase={splitting ? 'splitting' : 'cutting'} className="razor-intro fixed inset-0 z-50 overflow-hidden select-none">
+    <div ref={intro} data-testid="razor-intro" data-phase={phase} className="razor-intro fixed inset-0 z-50 overflow-hidden select-none">
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <defs>
           <clipPath id="razor-upper-hair" clipPathUnits="objectBoundingBox">
@@ -189,14 +201,13 @@ export function RazorIntro({ onRevealStart, onComplete }: RazorIntroProps) {
         <span className="razor-tool-head" />
       </div>
       <div className="wordmark-stage absolute inset-0" aria-hidden="true">
-        <span className="wordmark-hard razor-word">hard</span>
-        <span className="wordmark-part razor-word">part</span>
+        <span className="wordmark-hard razor-word">kaichii</span>
+        <span className="wordmark-part razor-word">salon</span>
       </div>
-      {!splitting && (
-        <button type="button" className="razor-skip" onClick={() => beginSplit.current()}>
-          Skip intro <span aria-hidden="true">→</span>
-        </button>
-      )}
+      <img src={logo} alt="Kaichii Unisex Salon" width="72" height="72" className="razor-brand-logo" />
+      <button type="button" className="razor-skip" onClick={onSkip}>
+        Skip intro <span aria-hidden="true">→</span>
+      </button>
     </div>
   );
 }

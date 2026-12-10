@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { REVIEWS } from '../data/shopData';
+import { SALON_LISTINGS } from '../data/salonPresentation';
 
 export function ReviewsSection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const reducedMotion = useReducedMotion();
 
   const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % REVIEWS.length);
+    setActiveIndex((prev) => (prev + 1) % SALON_LISTINGS.length);
   };
 
-  const current = REVIEWS[activeIndex];
-  const nextPreview = REVIEWS[(activeIndex + 1) % REVIEWS.length];
+  const current = SALON_LISTINGS[activeIndex];
+  const nextPreview = SALON_LISTINGS[(activeIndex + 1) % SALON_LISTINGS.length];
 
   return (
     <section
@@ -20,13 +20,13 @@ export function ReviewsSection() {
     >
       <div className="max-w-[1260px] mx-auto">
         <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-          #7 · SAID IN THE CHAIR
+          #7 · RATINGS & LISTINGS
         </p>
 
         <div className="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-12 items-center gap-12 lg:gap-8">
-          {/* Left: Monumental 4.9 Google Rating Display */}
+          {/* Left: Monumental 4.6 Google Rating Display */}
           <div className="lg:col-span-5">
-            <span className="sr-only">4.9 out of 5</span>
+            <span className="sr-only">4.6 out of 5</span>
             <motion.div
               initial="start"
               whileInView="settled"
@@ -34,7 +34,7 @@ export function ReviewsSection() {
               aria-hidden="true"
               className="flex h-[.98em] overflow-hidden text-[clamp(6.8rem,15.5vw,12.5rem)] font-light leading-[.98] tracking-[-0.06em] text-[#0A0A0A] tabular-nums select-none"
             >
-              {reducedMotion ? '4.9' : [4, '.', 9].map((digit) => (
+              {reducedMotion ? '4.6' : [4, '.', 6].map((digit) => (
                 typeof digit === 'number' ? (
                   <motion.span
                     key={digit}
@@ -53,7 +53,7 @@ export function ReviewsSection() {
                 ★★★★★
               </span>
               <span aria-hidden="true">·</span>
-              <span>612 GOOGLE REVIEWS</span>
+              <span>ON MAGICPIN</span>
             </div>
           </div>
 
@@ -71,7 +71,7 @@ export function ReviewsSection() {
                 aria-hidden="true"
               >
                 <div className="p-8 sm:p-10 opacity-30">
-                  <p className="text-[20px] leading-snug text-white">“{nextPreview.quote}”</p>
+                  <p className="text-[20px] leading-snug text-white">{nextPreview.title}</p>
                 </div>
               </div>
 
@@ -86,13 +86,13 @@ export function ReviewsSection() {
                     transition={{ type: 'spring', stiffness: 310, damping: 26 }}
                     className="relative z-10 rounded-[24px] bg-[#0B0B0B] text-white p-8 sm:p-10 min-h-[250px] sm:min-h-[270px] flex flex-col justify-between shadow-[0_28px_60px_-14px_rgba(0,0,0,0.48)] border border-white/10"
                   >
-                    <blockquote className="text-[clamp(1.25rem,2.2vw,1.65rem)] font-light leading-[1.34] tracking-[-0.02em] text-white/95">
-                      “{current.quote}”
-                    </blockquote>
+                    <a href={current.href} target="_blank" rel="noreferrer" className="text-[clamp(1.25rem,2.2vw,1.65rem)] font-light leading-[1.34] tracking-[-0.02em] text-white/95">
+                      {current.title}
+                    </a>
 
                     <div className="mt-8 flex items-center justify-between gap-4">
                       <p className="font-mono text-[10px] sm:text-[11px] tracking-[0.18em] text-white/50 uppercase">
-                        {current.author} · {current.neighborhood} · {current.service}
+                        {current.label}
                       </p>
                     </div>
                   </motion.div>
@@ -104,11 +104,11 @@ export function ReviewsSection() {
                 type="button"
                 whileTap={{ scale: 0.94 }}
                 onClick={handleNext}
-                aria-label={`Next review (${activeIndex + 1} of ${REVIEWS.length})`}
-                className="absolute z-20 right-5 bottom-1 inline-flex items-center gap-2.5 h-10 px-4 rounded-full bg-white text-[#0A0A0A] font-mono text-[11px] font-medium tracking-[0.14em] uppercase shadow-[0_12px_28px_rgba(0,0,0,0.22)] border border-black/10 hover:bg-neutral-100 transition-colors cursor-pointer whitespace-nowrap"
+                aria-label={`Next listing (${activeIndex + 1} of ${SALON_LISTINGS.length})`}
+                className="absolute z-20 right-5 bottom-1 inline-flex items-center gap-2.5 h-10 px-4 rounded-full kaichii-action font-mono text-[11px] font-medium tracking-[0.14em] uppercase shadow-[0_12px_28px_rgba(0,0,0,0.22)] border border-black/10 hover:bg-neutral-100 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span className="tabular-nums">
-                  {activeIndex + 1} / {REVIEWS.length}
+                  {activeIndex + 1} / {SALON_LISTINGS.length}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>NEXT →</span>

@@ -2,15 +2,15 @@ import { useEffect, useRef } from 'react';
 import { motion, useMotionTemplate, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import { BarberChair3D } from './BarberChair3D';
+import { SALON } from '../data/salon';
 
 interface HeroSectionProps {
-  nextChairLabel: string;
   introPending: boolean;
   revealStartedAt: number | null;
   onOpenBooking: () => void;
 }
 
-export function HeroSection({ nextChairLabel, introPending, revealStartedAt, onOpenBooking }: HeroSectionProps) {
+export function HeroSection({ introPending, revealStartedAt, onOpenBooking }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
   const scrollTurnRef = useRef(0);
@@ -33,8 +33,8 @@ export function HeroSection({ nextChairLabel, introPending, revealStartedAt, onO
   const titleOpacity = useTransform(scrollYProgress, [0.02, 0.48], [1, 0]);
   const copyOpacity = useTransform(scrollYProgress, [0.02, 0.32], [1, 0]);
   const chairScale = useTransform(scrollYProgress, [0, 0.75], [1, 1.12]);
-  const chairY = useTransform(scrollYProgress, [0, 0.86], ['0%', '54%']);
-  const boneCurtainOpacity = useTransform(scrollYProgress, [0.30, 0.76], [0, 1]);
+  const chairY = useTransform(scrollYProgress, [0, 0.76], ['0svh', '62svh']);
+  const boneCurtainOpacity = useTransform(scrollYProgress, [0.36, 0.76], [0, 1]);
 
   useEffect(() => {
     return scrollYProgress.on('change', (v) => {
@@ -71,7 +71,7 @@ export function HeroSection({ nextChairLabel, introPending, revealStartedAt, onO
     >
       {/* 1. VOLUMETRIC OVERHEAD STUDIO SPOTLIGHT CONE — visibly pivots & sweeps with cursor */}
       <div
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="hero-lighting pointer-events-none absolute inset-0 overflow-hidden"
         aria-hidden="true"
       >
         {/* Overhead ceiling fixture hot core */}
@@ -102,7 +102,7 @@ export function HeroSection({ nextChairLabel, introPending, revealStartedAt, onO
           style={{
             rotate: beamAngle,
             background:
-              'conic-gradient(at 50% 0%, transparent 168deg, rgba(255,255,255,0.16) 175deg, rgba(255,255,255,0.36) 180deg, rgba(255,255,255,0.16) 185deg, transparent 192deg)',
+              'conic-gradient(at 50% 0%, transparent 168deg, rgba(255,255,255,0.16) 175deg, rgba(255,77,92,0.28) 180deg, rgba(255,255,255,0.16) 185deg, transparent 192deg)',
             maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 56%, transparent 92%)',
             WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 56%, transparent 92%)',
             filter: 'blur(10px)',
@@ -132,8 +132,8 @@ export function HeroSection({ nextChairLabel, introPending, revealStartedAt, onO
         className="relative z-20 max-w-[1380px] w-full mx-auto flex flex-col sm:flex-row sm:items-start justify-between gap-4 pt-2 sm:pt-4"
       >
         <h1 className="hero-entry hero-entry-top text-[clamp(1.65rem,2.7vw,2.55rem)] leading-[1.06] tracking-[-0.03em] max-w-md">
-          <span className="block font-light text-white/88">You pick the cut.</span>
-          <span className="block font-bold text-white">We do the</span>
+          <span className="block font-light text-white/88">You pick the look.</span>
+          <span className="block font-bold text-white">We make it yours.</span>
         </h1>
 
         <div className="hero-entry hero-entry-top font-mono text-[10px] sm:text-[11px] tracking-[0.2em] text-white/65 uppercase inline-flex items-center gap-2 sm:pt-2">
@@ -141,7 +141,7 @@ export function HeroSection({ nextChairLabel, introPending, revealStartedAt, onO
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/60 opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
           </span>
-          <span>OPEN NOW · NEXT CHAIR {nextChairLabel}</span>
+          <span>BYCULLA EAST · MUMBAI</span>
         </div>
       </motion.div>
 
@@ -151,14 +151,14 @@ export function HeroSection({ nextChairLabel, introPending, revealStartedAt, onO
           style={reducedMotion ? undefined : { x: hardX, opacity: titleOpacity }}
           className="wordmark-hard hero-word-hard"
         >
-          hard
+          kaichii
         </motion.span>
 
         <motion.span
           style={reducedMotion ? undefined : { x: partX, opacity: titleOpacity }}
           className="wordmark-part hero-word-part"
         >
-          part
+          salon
         </motion.span>
       </div>
 
@@ -183,9 +183,9 @@ export function HeroSection({ nextChairLabel, introPending, revealStartedAt, onO
       >
         <div className="hero-entry hero-entry-bottom max-w-[340px]">
           <p className="text-[14px] sm:text-[15px] leading-[1.5] text-white/62">
-            Fades, tapers and hot-towel shaves on Bedford Ave, Brooklyn.{' '}
+            Custom cuts, colour and beauty in Byculla East, Mumbai.{' '}
             <strong className="font-semibold text-white">
-              Book your barber in under a minute.
+              Kaichii Unisex Salon.
             </strong>
           </p>
 
@@ -193,9 +193,9 @@ export function HeroSection({ nextChairLabel, introPending, revealStartedAt, onO
             <button
               type="button"
               onClick={onOpenBooking}
-              className="group inline-flex items-center gap-3 h-11 pl-5 pr-1.5 rounded-full bg-white text-[#0A0A0A] text-[13px] font-semibold hover:bg-neutral-100 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+              className="group inline-flex items-center gap-3 h-11 pl-5 pr-1.5 rounded-full kaichii-action text-[13px] font-semibold hover:bg-neutral-100 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
             >
-              <span>Book a chair</span>
+              <span>Book a visit</span>
               <span className="w-8 h-8 rounded-full bg-[#0A0A0A] text-white flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                 <ArrowUpRight className="w-4 h-4" />
               </span>
@@ -205,7 +205,7 @@ export function HeroSection({ nextChairLabel, introPending, revealStartedAt, onO
               href="#services"
               className="inline-flex items-center justify-center h-11 px-5 rounded-full border border-white/18 bg-black/50 text-white/85 text-[13px] font-medium hover:border-white/45 hover:text-white transition-colors whitespace-nowrap"
             >
-              See prices
+              See services
             </a>
           </div>
 
@@ -213,9 +213,9 @@ export function HeroSection({ nextChairLabel, introPending, revealStartedAt, onO
             <span className="text-white/85 tracking-[0.14em]" aria-hidden="true">
               ★★★★★
             </span>
-            <span className="text-white/90 font-medium tabular-nums">4.9</span>
+            <span className="text-white/90 font-medium tabular-nums">4.6</span>
             <span aria-hidden="true">·</span>
-            <span>612 GOOGLE REVIEWS</span>
+            <a href={SALON.ratings} target="_blank" rel="noreferrer" className="hover:text-white">ON MAGICPIN</a>
           </div>
         </div>
       </motion.div>
